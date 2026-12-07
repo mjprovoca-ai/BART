@@ -167,8 +167,8 @@ Distribuído sob a licença MIT. Veja `LICENSE` para mais detalhes.
 
 ## 👥 Autores
 
-- **Visão & Negócio**: Maria Joao Abujamra  
-- **Desenvolvimento Técnico**: Maria Joao Abujamra em Replit 
+- **Visão & Negócio**: Maria J. Goldstein Abujamra  
+- **Desenvolvimento Técnico**: Maria J. Goldstein Abujamra em Replit 
 
 ## 📞 Contato 5511-945686070
 
