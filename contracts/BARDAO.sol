@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
-import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/interfaces/IERC5805.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
@@ -10,13 +10,13 @@ import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
  * @dev Decentralized Autonomous Organization for BartBank Protocol
  * 
  * Governance Rules:
- * - 1 BAR = 1 vote
+ * - 1 BAR = 1 vote, measured at the moment the proposal was created
  * - Quorum: 10% of total supply required
  * - Voting period: 7 days
  * - Proposal types: Fund allocation, partnerships, protocol changes
  */
 contract BARDAO is Ownable, ReentrancyGuard {
-    IERC20 public barToken;
+    IERC5805 public barToken;
     
     uint256 public constant VOTING_PERIOD = 7 days;
     uint256 public constant QUORUM_PERCENTAGE = 10;
@@ -73,7 +73,7 @@ contract BARDAO is Ownable, ReentrancyGuard {
     
     constructor(address _barToken) Ownable(msg.sender) {
         require(_barToken != address(0), "Invalid token address");
-        barToken = IERC20(_barToken);
+        barToken = IERC5805(_barToken);
     }
     
     receive() external payable {
@@ -90,7 +90,7 @@ contract BARDAO is Ownable, ReentrancyGuard {
         uint256 _value
     ) external returns (uint256) {
         require(
-            barToken.balanceOf(msg.sender) >= PROPOSAL_THRESHOLD,
+            barToken.getPastVotes(msg.sender, block.timestamp - 1) >= PROPOSAL_THRESHOLD,
             "Insufficient tokens to propose"
         );
         require(bytes(_title).length > 0, "Title required");
@@ -127,12 +127,12 @@ contract BARDAO is Ownable, ReentrancyGuard {
         require(proposalId > 0 && proposalId <= proposalCount, "Invalid proposal");
         Proposal storage proposal = proposals[proposalId];
         
-        require(block.timestamp >= proposal.startTime, "Voting not started");
+        require(block.timestamp > proposal.startTime, "Voting not started");
         require(block.timestamp <= proposal.endTime, "Voting ended");
         require(!hasVoted[proposalId][msg.sender], "Already voted");
         require(!proposal.cancelled, "Proposal cancelled");
         
-        uint256 weight = barToken.balanceOf(msg.sender);
+        uint256 weight = barToken.getPastVotes(msg.sender, proposal.startTime);
         require(weight > 0, "No voting power");
         
         hasVoted[proposalId][msg.sender] = true;
@@ -192,10 +192,10 @@ contract BARDAO is Ownable, ReentrancyGuard {
         
         if (proposal.cancelled) return ProposalState.Cancelled;
         if (proposal.executed) return ProposalState.Executed;
-        if (block.timestamp < proposal.startTime) return ProposalState.Pending;
+        if (block.timestamp <= proposal.startTime) return ProposalState.Pending;
         if (block.timestamp <= proposal.endTime) return ProposalState.Active;
         
-        uint256 totalSupply = barToken.totalSupply();
+        uint256 totalSupply = barToken.getPastTotalSupply(proposal.startTime);
         uint256 quorum = (totalSupply * QUORUM_PERCENTAGE) / 100;
         uint256 totalVotes = proposal.forVotes + proposal.againstVotes + proposal.abstainVotes;
         
@@ -237,7 +237,7 @@ contract BARDAO is Ownable, ReentrancyGuard {
     }
     
     function getVotingPower(address account) external view returns (uint256) {
-        return barToken.balanceOf(account);
+        return barToken.getVotes(account);
     }
     
     function hasUserVoted(uint256 proposalId, address voter) external view returns (bool) {

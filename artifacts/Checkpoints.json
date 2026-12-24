@@ -1,0 +1,11 @@
+{
+  "contractName": "Checkpoints",
+  "abi": [
+    {
+      "inputs": [],
+      "name": "CheckpointUnorderedInsertion",
+      "type": "error"
+    }
+  ],
+  "bytecode": "0x6080806040523460175760399081601c823930815050f35b5f80fdfe5f80fdfea2646970667358221220a03a9add39a2ca945c8dab41145033479c6f7684f508e80738586d560489f07464736f6c63430008140033"
+}
