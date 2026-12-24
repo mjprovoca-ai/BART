@@ -17,7 +17,7 @@ BartBank é um protocolo de economia alternativa construído como uma primitiva 
 ## 🚀 Começar
 
 ### Pré-requisitos
-- Node.js 20+
+- Node.js 22 ou 24 (versões suportadas pelo Hardhat 2)
 - PostgreSQL
 - Wallet (MetaMask, Coinbase, Uniswap Wallet, Phantom)
 
@@ -129,13 +129,20 @@ npm run build
 npm start
 ```
 
+### Testar os Contratos
+
+```bash
+npm run contracts:test      # testes com Hardhat 2
+npm run contracts:compile   # atualiza artifacts/ após mudar um contrato
+```
+
 ### Deploy de Contratos (Base Sepolia)
 
 1. Obter ETH de teste no [faucet da Alchemy](https://www.alchemy.com/faucets/base-sepolia)
-2. Configurar `DEPLOYER_PRIVATE_KEY` no `.env`
+2. Configurar `DEPLOYER_PRIVATE_KEY` no `.env` (nunca no `.replit` nem em outro arquivo versionado)
 3. Rodar deploy:
    ```bash
-   node scripts/deploy.cjs
+   node --env-file=.env scripts/deploy.cjs
    ```
    Endereços serão salvos em `client/src/contracts/config.ts`
 
